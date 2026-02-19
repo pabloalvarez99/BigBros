@@ -61,4 +61,4 @@ GET  /api/orders/[id]     → detalle de orden
 - Animaciones con framer-motion
 
 ## Bitácora
-Después de cada cambio significativo, actualizar `bigbros-app/bitacora.md` con los cambios realizados.
+Después de cada cambio significativo y prompt ingresado, actualizar `bigbros-app/bitacora.md` con los cambios realizados y prompts con hora y fecha.
