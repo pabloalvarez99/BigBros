@@ -2,7 +2,7 @@
 
 ## Overview
 Sitio web de sandwichería BigBros con pedidos online y pago por MercadoPago.
-- **Live**: (pendiente deploy)
+- **Live**: https://bigbros-app.vercel.app (admin: /admin/login, PIN 4507)
 - **Repo**: C:\Users\Pablo\Documents\Projects\BigBros
 
 ## Stack
@@ -60,5 +60,43 @@ GET  /api/orders/[id]     → detalle de orden
 - Futurista y moderno, mobile-first
 - Animaciones con framer-motion
 
-## Bitácora
-Después de cada cambio significativo y prompt ingresado, actualizar `bigbros-app/bitacora.md` con los cambios realizados y prompts con hora y fecha.
+## Bitácora — REGLA CRÍTICA
+
+> **Cualquier Claude Code que reciba el prompt "continua" DEBE leer `bigbros-app/bitacora.md` primero.**
+
+El archivo `bigbros-app/bitacora.md` es el **documento de handover principal** del proyecto. Se escribe asumiendo que quien lo lee es un Claude Code completamente nuevo, sin memoria de sesiones anteriores.
+
+### Qué debe contener siempre
+
+1. **Estado actual del sitio** — qué está deployado y funcionando en producción
+2. **Últimos cambios** — qué se modificó, por qué, qué problemas se encontraron y cómo se resolvieron
+3. **Pendientes priorizados** — lista clara de qué falta implementar, en orden de prioridad
+4. **Gotchas activos** — problemas conocidos, workarounds aplicados, deuda técnica
+5. **URLs y accesos** — live URL, PIN admin, variables de entorno importantes (sin valores secretos)
+
+### Cuándo actualizar
+
+- **Al final de cada sesión** — siempre, aunque sea un cambio pequeño
+- **Después de cada deploy** — confirmar qué quedó en producción
+- **Al encontrar un gotcha nuevo** — documentarlo inmediatamente
+
+### Formato de cada entrada
+
+```markdown
+## YYYY-MM-DD — [Título breve]
+
+### Estado actual
+[Qué está funcionando en producción]
+
+### Cambios realizados
+[Lista de archivos modificados y por qué]
+
+### Problemas encontrados y soluciones
+[Issues que aparecieron + cómo se resolvieron]
+
+### Pendiente próxima sesión
+[Lista priorizada de lo que hay que hacer]
+```
+
+### Regla de oro
+**Si alguien dice "continua", el primer paso siempre es leer la bitácora completa antes de tocar cualquier archivo.**
