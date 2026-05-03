@@ -1,9 +1,15 @@
-# BigBros - Project Context
+# BigBros — Project Context
 
 ## Overview
 Sitio web de sandwichería BigBros con pedidos online y pago por MercadoPago.
-- **Live**: https://bigbros-app.vercel.app (admin: /admin/login, PIN 4507)
-- **Repo**: C:\Users\Pablo\Documents\Projects\BigBros
+- **Live**: https://bigbros-app.vercel.app (admin: `/admin/login`, PIN `4507`)
+- **Repo root**: `C:\Users\Administrator\Documents\GitHub\BigBros`
+- **App dir**: `bigbros-app/` (submodule — código Next.js)
+
+## Prioridad del proyecto
+- **Activo**: `bigbros-app/` (Next.js, deploy Vercel producción)
+- **Auxiliares**: `docs/`, `claude-config-backup/`, `.serena/` (no producción)
+- **Código nuevo va a**: `bigbros-app/` por defecto. Cualquier otra ubicación requiere razón explícita.
 
 ## Stack
 - Next.js 16 (App Router) + TypeScript
@@ -16,87 +22,157 @@ Sitio web de sandwichería BigBros con pedidos online y pago por MercadoPago.
 ## Build & Deploy
 - **Dev**: `cd bigbros-app && npm run dev`
 - **Build**: `cd bigbros-app && npm run build`
-- **Deploy**: `/deploy` (usa Vercel CLI)
+- **Typecheck**: `cd bigbros-app && npx tsc --noEmit`
+- **Lint**: `cd bigbros-app && npm run lint`
+- **Deploy**: `/deploy` (Vercel CLI)
 
 ## Arquitectura de páginas
 ```
-/ (hero landing)
-/menu (catálogo de productos con filtros por categoría)
-/cart (carrito de compras)
-/checkout (formulario + MercadoPago)
-/orders/[id] (seguimiento de orden en tiempo real)
-/admin (panel de administración)
+/                      hero landing
+/menu                  catálogo + filtros
+/cart                  carrito
+/checkout              form + MercadoPago
+/orders/[id]           seguimiento realtime
+/admin                 panel admin (caja, inventario, turnos, gastos)
 ```
 
 ## API Routes
 ```
-POST /api/checkout        → crea preferencia de pago en MercadoPago
-POST /api/webhooks/mp     → webhook de MercadoPago para actualizar estado
-GET  /api/orders/[id]     → detalle de orden
+POST /api/checkout       crea preferencia MercadoPago
+POST /api/webhooks/mp    actualiza estado pago
+GET  /api/orders/[id]    detalle orden
 ```
 
 ## Database (Supabase)
-- `categories` - Categorías del menú (Sándwiches, Hamburguesas, Promociones)
-- `products` - Productos con base_price, category_id, is_featured
-- `proteins` - Proteínas opcionales con precio extra
-- `extras` - Ingredientes extras con precio
-- `customers` - Datos de clientes
-- `orders` - Pedidos con estado y payment_status
-- `order_items` - Ítems del pedido con protein y extras seleccionados
-- Migraciones en: `bigbros-app/supabase/migrations/`
+- `categories`, `products`, `proteins`, `extras`
+- `customers`, `orders`, `order_items`
+- Migraciones: `bigbros-app/supabase/migrations/`
 
 ## Gotchas conocidos
-- Tailwind v4 instalado pero globals.css usa sintaxis v3 (`@tailwind base/components/utilities`) — podría requerir ajuste
-- `package.json` tiene `"type": "module"` pero `tailwind.config.ts` usa `require()` para el plugin — usar `import` en su lugar
-- `app/page.tsx` importa `motion` de framer-motion pero no lo usa — remover o añadir 'use client'
-- El CartProvider se re-exporta desde `lib/hooks/use-cart.ts` (que re-exporta desde `lib/context/cart-context.tsx`)
-- Sin Supabase configurado, las páginas de menú mostrarán datos vacíos (handle gracefully)
+- Tailwind v4 instalado pero `globals.css` usa sintaxis v3 (`@tailwind base/components/utilities`)
+- `package.json` `"type": "module"` pero `tailwind.config.ts` usa `require()` — usar `import`
+- `app/page.tsx` importa `motion` sin usarlo — remover o `'use client'`
+- `CartProvider` re-exportado en `lib/hooks/use-cart.ts` ← `lib/context/cart-context.tsx`
+- Sin Supabase configurado, páginas menú vacías (handle gracefully)
 
-## Principios de diseño
-- Dark theme: fondo `#0A0A0A` (dark-500)
-- Fire orange `#FF6B35` (fire-500) para CTAs principales
-- Electric blue `#1890FF` (electric-500) para accents
-- Gold `#F59E0B` (gold-500) para highlights
-- Futurista y moderno, mobile-first
-- Animaciones con framer-motion
+## Diseño
+- Dark `#0A0A0A` (dark-500), Fire `#FF6B35` (fire-500), Electric `#1890FF` (electric-500), Gold `#F59E0B` (gold-500)
+- Mobile-first, futurista, framer-motion
+
+---
 
 ## Bitácora — REGLA CRÍTICA
 
-> **Cualquier Claude Code que reciba el prompt "continua" DEBE leer `bigbros-app/bitacora.md` primero.**
+> **Cualquier Claude Code que reciba "continua" DEBE leer `bigbros-app/bitacora.md` primero.**
 
-El archivo `bigbros-app/bitacora.md` es el **documento de handover principal** del proyecto. Se escribe asumiendo que quien lo lee es un Claude Code completamente nuevo, sin memoria de sesiones anteriores.
+Documento de handover principal. Asume lector = Claude nuevo sin memoria.
 
-### Qué debe contener siempre
-
-1. **Estado actual del sitio** — qué está deployado y funcionando en producción
-2. **Últimos cambios** — qué se modificó, por qué, qué problemas se encontraron y cómo se resolvieron
-3. **Pendientes priorizados** — lista clara de qué falta implementar, en orden de prioridad
-4. **Gotchas activos** — problemas conocidos, workarounds aplicados, deuda técnica
-5. **URLs y accesos** — live URL, PIN admin, variables de entorno importantes (sin valores secretos)
+### Contenido fijo
+1. Estado actual producción
+2. Últimos cambios (qué, por qué, problemas, soluciones)
+3. Pendientes priorizados
+4. Gotchas activos
+5. URLs y accesos (sin secretos)
 
 ### Cuándo actualizar
+- Final de sesión (siempre)
+- Post-deploy
+- Al encontrar gotcha nuevo
 
-- **Al final de cada sesión** — siempre, aunque sea un cambio pequeño
-- **Después de cada deploy** — confirmar qué quedó en producción
-- **Al encontrar un gotcha nuevo** — documentarlo inmediatamente
-
-### Formato de cada entrada
-
+### Formato
 ```markdown
-## YYYY-MM-DD — [Título breve]
-
+## YYYY-MM-DD — [Título]
 ### Estado actual
-[Qué está funcionando en producción]
-
 ### Cambios realizados
-[Lista de archivos modificados y por qué]
-
-### Problemas encontrados y soluciones
-[Issues que aparecieron + cómo se resolvieron]
-
+### Problemas y soluciones
 ### Pendiente próxima sesión
-[Lista priorizada de lo que hay que hacer]
 ```
 
-### Regla de oro
-**Si alguien dice "continua", el primer paso siempre es leer la bitácora completa antes de tocar cualquier archivo.**
+---
+
+## Ciclo de cierre obligatorio
+
+Aplica a: features, fixes, refactors visibles. NO aplica a: WIP, lectura, debug puro.
+
+Orden fijo, sin pedir confirmación:
+
+1. **Actualizar `bigbros-app/bitacora.md`** — entrada con cambios
+2. **Verificar** — `cd bigbros-app && npx tsc --noEmit && npm run lint`
+3. **Commit** — Conventional Commits, `Co-Authored-By: Claude`
+4. **Push** — a `main` (o branch activo)
+5. **Deploy** si aplica — `/deploy`
+6. **Segunda pasada bitácora** — agregar URL deploy + estado verificado
+
+---
+
+## Workflow
+
+- **Plan mode** para tareas 3+ pasos
+- **Subagentes** para research paralelo independiente
+- **Verificación antes de done** — typecheck + lint + smoke test UI si aplica
+- **Fix root cause, no parches** — diagnosticar antes de retry
+
+## Core principles
+
+- **Simplicity first** — menor cambio que resuelve
+- **No laziness** — sin TODOs, sin stubs, sin "implementa luego"
+- **Minimal impact** — no tocar archivos no relacionados
+
+---
+
+## Obsidian Mind Vault — segundo cerebro compartido
+
+**Path**: `C:\Users\Administrator\Documents\obsidian-mind\`
+
+### Mapa
+- `brain/Gotchas.md` — trampas cross-proyecto
+- `brain/Patterns.md` — patrones >2 usos
+- `brain/Key Decisions.md` — decisiones irreversibles
+- `brain/North Star.md` — visión global
+- `brain/Skills.md` — habilidades aprendidas
+- `brain/Memories.md` — contexto durable
+- `reference/BigBros Architecture.md` — snapshot arquitectónico
+- `work/active/<feature>.md` — features en curso
+- `work/archive/` — features terminadas
+- `work/incidents/` — postmortems
+
+### Inicio sesión
+- Leer `brain/Gotchas.md` filtrando `## BigBros — *`
+- Leer `brain/Key Decisions.md` si toca arquitectura
+- Leer `work/active/<feature>.md` si feature continúa
+
+### Cierre sesión (APPEND, no sobrescribir)
+- Trampas → `brain/Gotchas.md`
+- Decisiones irreversibles → `brain/Key Decisions.md`
+- Patrones >2 usos → `brain/Patterns.md`
+- Features abiertos → `work/active/`
+- Cambios estructurales → `reference/BigBros Architecture.md`
+
+### Formato caveman comprimido
+- Bullets/líneas, sin artículos
+- `X → Y` para causalidad
+- Abreviaciones: DB/auth/config/req/res/fn/impl
+- Errores exactos en backticks
+
+### Reglas
+- APPEND, nunca sobrescribir
+- Header `## BigBros — <tema>` separa contexto
+- Verificar antes de citar (vault puede estar stale)
+- No duplicar bitácora (vault = cross-proyecto, bitácora = proyecto)
+- Paths con espacios entre comillas
+
+---
+
+## Reglas CLI
+
+- Lee archivos antes de editar; no re-leer salvo cambio
+- Skip files >100KB salvo necesario
+- Prefer CLI directo (`gh`, `git`, `npm`, `vercel`) sobre MCP equivalents
+- Errores: cita mensaje exacto, root cause, fix una vez
+- Output: sin saludos/recaps/sign-offs, code blocks con language tag, edits solo líneas cambiadas
+- Accuracy: nunca adivinar APIs/versiones/flags/SHAs — leer código o docs
+
+---
+
+## Regla de oro
+**"continua" → leer `bigbros-app/bitacora.md` completo antes de tocar archivos.**
